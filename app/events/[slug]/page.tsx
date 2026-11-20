@@ -82,6 +82,15 @@ export default async function EventPage({ params }: PageProps) {
       : []),
   ];
 
+  // In-page sections, each linkable as /events/<slug>#<id>.
+  const sections = [
+    { id: 'story', label: 'The story' },
+    ...(highlights.length ? [{ id: 'achievements', label: 'Achievements' }] : []),
+    ...(event.photos.length ? [{ id: 'gallery', label: 'Gallery' }] : []),
+    ...(videoIds.length ? [{ id: 'videos', label: 'Videos' }] : []),
+    { id: 'yourvoice', label: 'Your voice' },
+  ];
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Event',
@@ -135,11 +144,27 @@ export default async function EventPage({ params }: PageProps) {
             <p className="max-w-2xl text-lg font-light leading-relaxed text-primary-fixed-dim md:text-xl">
               {event.shortDescription}
             </p>
+
+            <nav aria-label="On this page" className="mt-10">
+              <ul className="flex flex-wrap gap-3">
+                {sections.map((s) => (
+                  <li key={s.id}>
+                    <a
+                      href={`#${s.id}`}
+                      className="glass-dark group flex items-center gap-2 rounded-full px-4 py-2 text-[11px] uppercase tracking-[0.18em] text-white transition-colors duration-300 hover:bg-secondary hover:text-primary"
+                    >
+                      <span className="text-secondary transition-colors group-hover:text-primary" aria-hidden="true">#</span>
+                      {s.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           </div>
         </EventHero>
 
         {/* What we did */}
-        <section className="crystal-mesh relative isolate -mt-24 overflow-hidden px-8 pb-28 pt-36 md:px-16">
+        <section id="story" className="crystal-mesh relative isolate -mt-24 overflow-hidden px-8 pb-28 pt-36 md:px-16">
           <CrystalShards />
           <div className="mx-auto grid max-w-7xl gap-14 lg:grid-cols-12">
             <div className="lg:col-span-7">
@@ -181,7 +206,7 @@ export default async function EventPage({ params }: PageProps) {
 
         {/* Success story highlights */}
         {highlights.length > 0 && (
-          <section className="crystal-deep relative isolate overflow-hidden px-8 py-28 md:px-16">
+          <section id="achievements" className="crystal-deep relative isolate scroll-mt-20 overflow-hidden px-8 py-28 md:px-16">
             <CrystalShards tone="dark" />
             <div className="mx-auto max-w-7xl">
               <div className="mb-14 max-w-2xl">
@@ -215,7 +240,7 @@ export default async function EventPage({ params }: PageProps) {
 
         {/* Photos */}
         {event.photos.length > 0 && (
-          <section className="bg-surface px-8 py-28 md:px-16">
+          <section id="gallery" className="scroll-mt-20 bg-surface px-8 py-28 md:px-16">
             <div className="mx-auto max-w-7xl">
               <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
                 <div>
@@ -233,7 +258,7 @@ export default async function EventPage({ params }: PageProps) {
 
         {/* Videos */}
         {videoIds.length > 0 && (
-          <section className="bg-surface-container-low px-8 py-28 md:px-16">
+          <section id="videos" className="scroll-mt-20 bg-surface-container-low px-8 py-28 md:px-16">
             <div className="mx-auto max-w-7xl">
               <div className="mb-12">
                 <p className="mb-4 text-xs font-semibold uppercase tracking-[0.25em] text-secondary">Watch</p>
@@ -249,7 +274,7 @@ export default async function EventPage({ params }: PageProps) {
         )}
 
         {/* Experiences */}
-        <section id="experiences" className="crystal-mesh relative isolate overflow-hidden px-8 py-28 md:px-16">
+        <section id="yourvoice" className="crystal-mesh relative isolate scroll-mt-20 overflow-hidden px-8 py-28 md:px-16">
           <CrystalShards />
           <div className="mx-auto max-w-7xl">
             <div className="mb-12 max-w-2xl">

@@ -25,6 +25,9 @@ export default function Navbar({ forceSolid = false }: { forceSolid?: boolean })
 
   function closeMenu() { setMenuOpen(false); }
 
+  const exploreLink = siteConfig.navigation.find((item) => item.label === 'Explore MMB');
+  const primaryLinks = siteConfig.navigation.filter((item) => item !== exploreLink && item.label !== 'Contact');
+
   return (
     <>
       <motion.header
@@ -37,46 +40,50 @@ export default function Navbar({ forceSolid = false }: { forceSolid?: boolean })
             : 'bg-transparent py-6'
         }`}
       >
-        <div className="flex justify-between items-center w-full px-8 md:px-16 max-w-7xl mx-auto">
-          <Logo />
+        <div className="flex justify-between items-center gap-8 w-full px-8 lg:px-10 xl:px-16 max-w-7xl mx-auto">
+          <div className="shrink-0">
+            <Logo />
+          </div>
 
-          {/* Desktop nav */}
-          <nav className="hidden md:flex gap-8 items-center" aria-label="Primary">
-            {siteConfig.navigation.map((item) =>
-              item.label === 'Explore MMB' ? (
+          {/* Desktop nav — "Contact" is left out here because the Inquire button covers it */}
+          <nav className="hidden lg:flex items-center gap-6 xl:gap-8" aria-label="Primary">
+            {primaryLinks.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="relative group whitespace-nowrap text-[13px] uppercase tracking-[0.14em] text-primary-fixed-dim hover:text-secondary transition-colors duration-300"
+              >
+                {item.label}
+                <span className="absolute -bottom-1.5 left-0 w-0 h-px bg-secondary transition-all duration-300 group-hover:w-full" />
+              </a>
+            ))}
+
+            {exploreLink && (
+              <>
+                <span className="h-5 w-px bg-white/15" aria-hidden="true" />
                 <a
-                  key={item.href}
-                  href={item.href}
-                  className="text-sm uppercase tracking-[0.15em] text-secondary hover:text-white relative group transition-colors duration-300 flex items-center gap-1.5"
+                  href={exploreLink.href}
+                  title={exploreLink.label}
+                  className="flex items-center gap-2 whitespace-nowrap text-[13px] uppercase tracking-[0.14em] text-secondary hover:text-white transition-colors duration-300"
                 >
-                  <span className="material-symbols-outlined text-sm" aria-hidden="true">grid_view</span>
-                  {item.label}
-                  <span className="absolute -bottom-1 left-0 w-0 h-px bg-secondary transition-all duration-300 group-hover:w-full" />
+                  <span className="material-symbols-outlined text-lg" aria-hidden="true">grid_view</span>
+                  <span className="sr-only xl:not-sr-only xl:whitespace-nowrap">{exploreLink.label}</span>
                 </a>
-              ) : (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  className="text-sm uppercase tracking-[0.15em] text-primary-fixed-dim hover:text-secondary relative group transition-colors duration-300"
-                >
-                  {item.label}
-                  <span className="absolute -bottom-1 left-0 w-0 h-px bg-secondary transition-all duration-300 group-hover:w-full" />
-                </a>
-              )
+              </>
             )}
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-3">
             <Link
               href="/#contact"
-              className="hidden md:inline-block px-6 md:px-8 py-3 text-xs md:text-sm uppercase tracking-[0.15em] bg-secondary text-primary font-semibold hover:bg-white hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300"
+              className="hidden md:inline-block whitespace-nowrap px-6 xl:px-8 py-3 text-xs xl:text-sm uppercase tracking-[0.15em] bg-secondary text-primary font-semibold hover:bg-white hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300"
             >
               Inquire
             </Link>
 
             <button
               onClick={() => setMenuOpen((o) => !o)}
-              className="md:hidden p-2 text-on-primary transition-colors duration-300"
+              className="lg:hidden p-2 text-on-primary transition-colors duration-300"
               aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={menuOpen}
               aria-controls="mobile-nav"
@@ -98,7 +105,7 @@ export default function Navbar({ forceSolid = false }: { forceSolid?: boolean })
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: '100%' }}
             transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-0 z-40 bg-primary flex flex-col justify-center px-10 md:hidden"
+            className="fixed inset-0 z-40 bg-primary flex flex-col justify-center px-10 lg:hidden overflow-y-auto"
             role="dialog"
             aria-modal="true"
             aria-label="Navigation menu"
