@@ -4,6 +4,7 @@
  * Never trust the client-side validation alone.
  */
 import { z } from 'zod';
+import { driveFileId, isDriveFolderLink, youtubeId } from '@/lib/eventUtils';
 
 /** Phone — permissive but bounded. Accepts +, digits, spaces, dashes, parens. */
 const phoneRegex = /^[+]?[\d\s\-()]{7,20}$/;
@@ -216,3 +217,92 @@ export const ipoSettingsSchema = z.object({
 });
 
 export type IpoSettingsInput = z.infer<typeof ipoSettingsSchema>;
+
+// ---- Events ----
+
+function driveLinkError(link: string): string | null {
+  if (isDriveFolderLink(link)) return 'is a Drive folder link — open the photo and copy its own share link';
+  if (!driveFileId(link)) return 'is not a Google Drive file link';
+  return null;
+}
+
+/** One link per entry; each must parse, and the error names the offending line. */
+const driveLinkList = (max: number, field: string) =>
+  z
+    .array(z.string().trim().min(1).max(500))
+    .max(max, `Add at most ${max} ${field}`)
+    .superRefine((links, ctx) => {
+      links.forEach((link, i) => {
+        const problem = driveLinkError(link);
+        if (problem) ctx.addIssue({ code: z.ZodIssueCode.custom, message: `${field}, line ${i + 1} ${problem}` });
+      });
+    });
+
+const youtubeLinkList = z
+  .array(z.string().trim().min(1).max(500))
+  .max(20, 'Add at most 20 videos')
+  .superRefine((links, ctx) => {
+    links.forEach((link, i) => {
+      if (!youtubeId(link)) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: `Videos, line ${i + 1} is not a YouTube video link` });
+      }
+    });
+  });
+
+export const eventSchema = z.object({
+  title: z.string().trim().min(3, 'Event name must be at least 3 characters').max(150, 'Event name is too long'),
+  category: z.string().trim().max(60, 'Category is too long').optional().or(z.literal('')),
+  eventDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Pick the event date'),
+  location: z.string().trim().max(150, 'Location is too long').optional().or(z.literal('')),
+  coverImage: z
+    .string()
+    .trim()
+    .max(500, 'Cover image link is too long')
+    .optional()
+    .or(z.literal(''))
+    .superRefine((link, ctx) => {
+      const problem = link ? driveLinkError(link) : null;
+      if (problem) ctx.addIssue({ code: z.ZodIssueCode.custom, message: `Cover image ${problem}` });
+    }),
+  shortDescription: z
+    .string()
+    .trim()
+    .min(20, 'Short description must be at least 20 characters')
+    .max(300, 'Short description must be 300 characters or less'),
+  overview: z
+    .string()
+    .trim()
+    .min(20, '"What we did" must be at least 20 characters')
+    .max(8000, '"What we did" is too long'),
+  highlights: z.array(z.string().trim().min(1).max(300, 'Each highlight must be 300 characters or less')).max(20, 'Add at most 20 highlights'),
+  photos: driveLinkList(60, 'Photos'),
+  videos: youtubeLinkList,
+  published: z.boolean().default(true),
+});
+
+export const eventUpdateSchema = eventSchema.partial();
+
+export type EventInput = z.infer<typeof eventSchema>;
+export type EventUpdateInput = z.infer<typeof eventUpdateSchema>;
+
+export const eventReviewSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, 'Name must be at least 2 characters')
+    .max(80, 'Name is too long')
+    .regex(/^[\p{L}\s.'-]+$/u, 'Name contains invalid characters'),
+  rating: z.coerce
+    .number({ invalid_type_error: 'Choose a star rating' })
+    .int('Choose a star rating')
+    .min(1, 'Choose a star rating')
+    .max(5, 'Choose a star rating'),
+  comment: z
+    .string()
+    .trim()
+    .min(10, 'Please write at least a sentence about your experience')
+    .max(1000, 'Please keep it under 1000 characters'),
+  website: honeypotSchema,
+});
+
+export type EventReviewInput = z.infer<typeof eventReviewSchema>;

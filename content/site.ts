@@ -39,6 +39,7 @@ export const siteConfig = {
     { label: 'Advisory', href: '/#advisory' },
     { label: 'Contact', href: '/#contact' },
     { label: 'Go for IPO', href: '/go-for-ipo' },
+    { label: 'Events', href: '/events' },
     { label: 'Explore MMB', href: '/#explore-mmb' },
   ],
 

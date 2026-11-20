@@ -18,6 +18,47 @@ export interface PopupDTO {
   updatedAt: string;
 }
 
+/** Client-side shape of an Event document after JSON serialization. */
+export interface EventDTO {
+  _id: string;
+  title: string;
+  slug: string;
+  category?: string;
+  eventDate: string;
+  location?: string;
+  coverImage?: string;
+  shortDescription: string;
+  overview: string;
+  highlights: string[];
+  photos: string[];
+  videos: string[];
+  published: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Event plus its review summary, as shown on the /events cards. */
+export interface EventCardDTO extends Pick<
+  EventDTO,
+  '_id' | 'title' | 'slug' | 'category' | 'eventDate' | 'location' | 'coverImage' | 'shortDescription' | 'photos'
+> {
+  reviewCount: number;
+  averageRating: number | null;
+}
+
+export interface EventReviewDTO {
+  _id: string;
+  name: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+}
+
+/** Admin moderation row — a review plus the event it belongs to. */
+export interface AdminEventReviewDTO extends EventReviewDTO {
+  event: { _id: string; title: string; slug: string } | null;
+}
+
 /** Client-side shape of an IpoLead document after JSON serialization. */
 export interface IpoLeadDTO {
   _id: string;

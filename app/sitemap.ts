@@ -1,11 +1,27 @@
 import type { MetadataRoute } from 'next';
 import { siteConfig } from '@/content/site';
+import { getPublishedEvents } from '@/lib/events';
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const revalidate = 3600;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteConfig.url;
   const now = new Date();
+  const events = await getPublishedEvents();
 
   return [
+    {
+      url: `${base}/events`,
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priority: 0.8,
+    },
+    ...events.map((event) => ({
+      url: `${base}/events/${event.slug}`,
+      lastModified: new Date(event.eventDate),
+      changeFrequency: 'monthly' as const,
+      priority: 0.7,
+    })),
     {
       url: base,
       lastModified: now,
