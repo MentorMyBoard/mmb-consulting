@@ -26,7 +26,7 @@ export default function Testimonial() {
 
   return (
     <section className="py-32 px-8 bg-primary text-on-primary relative overflow-hidden flex flex-col items-center justify-center min-h-[420px]">
-      <div className="absolute inset-0 bg-[url('https://upload.wikimedia.org/wikipedia/commons/7/76/1k_Dissolve_Noise_Texture.png')] opacity-5 mix-blend-overlay" />
+      <div className="absolute inset-0 bg-grain opacity-5 mix-blend-overlay" />
 
       <AnimatePresence mode="wait" initial={false} custom={direction}>
         <motion.div

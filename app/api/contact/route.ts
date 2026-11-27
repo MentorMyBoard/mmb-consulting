@@ -5,23 +5,25 @@
  *   1. Parse JSON body
  *   2. Honeypot + Zod validation (early reject malformed/spam)
  *   3. Rate limit by client IP (Upstash → memory fallback)
- *   4. Optional Turnstile CAPTCHA verification
+ *   4. Turnstile CAPTCHA verification (when configured)
  *   5. Sanitize all text fields
  *   6. Persist to MongoDB
- *   7. Dispatch notification + confirmation emails in parallel
- *   8. Return reference ID
+ *   7. Respond to the visitor
+ *   8. After the response: notification + confirmation emails, Zoho CRM,
+ *      and the email-delivery flags on the saved record
  *
- * Failures in step 7 do NOT roll back step 6 — the submission is recorded
- * even if email delivery momentarily fails; we just mark the flags accordingly.
+ * Step 8 runs via `after()` so the visitor isn't kept waiting on Brevo and
+ * Zoho. If the database save fails the emails still go out, so an enquiry is
+ * never lost entirely.
  */
-import { NextResponse, type NextRequest } from 'next/server';
+import { NextResponse, after, type NextRequest } from 'next/server';
 import { ZodError } from 'zod';
 import { contactFormSchema } from '@/lib/validations';
 import { sanitizeText, sanitizeMultiline } from '@/lib/sanitize';
 import { rateLimit, getClientIp } from '@/lib/rate-limit';
 import { verifyTurnstile } from '@/lib/turnstile';
 import { connectToDatabase } from '@/lib/mongodb';
-import { Contact } from '@/models/Contact';
+import { Contact, type IContact } from '@/models/Contact';
 import { AnalyticsEvent } from '@/models/AnalyticsEvent';
 import { sendContactEmails } from '@/lib/email';
 import { pushContactToZoho } from '@/lib/zoho';
@@ -89,52 +91,53 @@ export async function POST(req: NextRequest) {
     };
 
     // 7. Persist (best-effort — DB failure must not block email dispatch)
-    let submissionId: string | null = null;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    let savedSubmission: any = null;
+    let saved: IContact | null = null;
     try {
       await connectToDatabase();
-
-      // Fire-and-forget — a genuine (non-honeypot, validated) submission
-      // attempt, regardless of what happens downstream (email, Zoho, etc.).
-      AnalyticsEvent.create({ type: 'form_submit' }).catch((e) =>
-        console.error('[contact] analytics track failed:', e),
-      );
-
-      savedSubmission = await Contact.create({
+      saved = await Contact.create({
         ...clean,
         ipAddress: ip,
         userAgent: req.headers.get('user-agent')?.slice(0, 500),
       });
-      submissionId = savedSubmission._id.toString();
     } catch (dbErr) {
       console.error('[contact] DB save failed (non-fatal, proceeding with email):', dbErr);
     }
+    const submissionId = saved ? String(saved._id) : null;
 
-    // 8. Email — always runs regardless of DB status
-    const emailResults = await sendContactEmails({
-      id: submissionId ?? `ref-${Date.now()}`,
-      ...clean,
-      submittedAt: savedSubmission?.createdAt ?? new Date(),
-    });
-
-    // 9. Zoho CRM — awaited so Vercel doesn't kill the function before the request completes
-    try {
-      await pushContactToZoho(clean);
-    } catch (e) {
-      console.error('[contact] Zoho push error:', e);
-    }
-
-    // Best-effort: update email flags on the saved record if we have one
-    if (savedSubmission) {
-      savedSubmission.emailNotificationSent = emailResults.notification.ok;
-      savedSubmission.emailConfirmationSent = emailResults.confirmation.ok;
-      try {
-        await savedSubmission.save();
-      } catch (e) {
-        console.error('[contact] flag update failed (non-fatal):', e);
+    // 8. Everything slow happens after the visitor has their answer.
+    after(async () => {
+      if (saved) {
+        // A genuine (non-honeypot, validated, stored) submission.
+        await AnalyticsEvent.create({ type: 'form_submit' }).catch((e) =>
+          console.error('[contact] analytics track failed:', e),
+        );
       }
-    }
+
+      const [emailResults] = await Promise.all([
+        sendContactEmails({
+          id: submissionId ?? `ref-${Date.now()}`,
+          ...clean,
+          submittedAt: saved?.createdAt ?? new Date(),
+        }),
+        pushContactToZoho(clean).catch((e) => console.error('[contact] Zoho push error:', e)),
+      ]);
+
+      if (saved) {
+        try {
+          await Contact.updateOne(
+            { _id: saved._id },
+            {
+              $set: {
+                emailNotificationSent: emailResults.notification.ok,
+                emailConfirmationSent: emailResults.confirmation.ok,
+              },
+            },
+          );
+        } catch (e) {
+          console.error('[contact] flag update failed (non-fatal):', e);
+        }
+      }
+    });
 
     return NextResponse.json(
       {

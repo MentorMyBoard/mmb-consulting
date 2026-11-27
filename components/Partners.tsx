@@ -20,27 +20,35 @@ export default function Partners() {
         <div className="pointer-events-none absolute inset-y-0 left-0 w-24 z-10 bg-gradient-to-r from-surface to-transparent" />
         <div className="pointer-events-none absolute inset-y-0 right-0 w-24 z-10 bg-gradient-to-l from-surface to-transparent" />
 
+        {/* The strip holds the logo list twice and is sized to its own content
+            (w-max), so shifting it by -50% moves exactly one full list and the
+            loop restarts seamlessly. Each copy ends with the same right padding
+            as the gap between logos so the seam spacing matches. */}
         <motion.div
-          className="flex gap-16 items-center"
+          className="flex w-max items-center"
           animate={{ x: ['0%', '-50%'] }}
           transition={{
             duration: partners.length * 4,
             ease: 'linear',
             repeat: Infinity,
           }}
-          style={{ width: `${track.length * 180}px` }}
         >
           {track.map((partner, i) => (
             <div
               key={`${partner.id}-${i}`}
-              className="flex-shrink-0 w-36 h-16 flex items-center justify-center opacity-75 hover:opacity-100 transition-all duration-500"
+              className="flex-shrink-0 w-36 h-16 mr-16 flex items-center justify-center opacity-75 hover:opacity-100 transition-all duration-500"
+              aria-hidden={i >= partners.length ? true : undefined}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={partner.logoUrl}
-                alt={partner.name}
-                className="max-w-full max-h-full object-contain"
+                alt={i < partners.length ? partner.name : ''}
+                title={partner.name}
+                width={144}
+                height={64}
+                className="max-w-full max-h-full w-auto h-auto object-contain"
                 loading="lazy"
+                decoding="async"
               />
             </div>
           ))}

@@ -106,7 +106,11 @@ export default function ContactNotification({
             <DetailRow label="Name" value={name} />
             <DetailRow label="Organization" value={company} />
             <DetailRow label="Email" value={email} link={`mailto:${email}`} />
-            <DetailRow label="Phone" value={phone} link={`tel:${phone.replace(/\s+/g, '')}`} />
+            {phone ? (
+              <DetailRow label="Phone" value={phone} link={`tel:${phone.replace(/[^\d+]/g, '')}`} />
+            ) : (
+              <DetailRow label="Phone" value="Not provided" />
+            )}
 
             <Hr style={{ borderColor: colors.border, margin: '16px 0' }} />
 

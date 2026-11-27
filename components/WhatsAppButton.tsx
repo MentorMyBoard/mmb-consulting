@@ -8,7 +8,8 @@ import { siteConfig } from '@/content/site';
  * - Opens chat directly via wa.me deep link (works on mobile + web)
  * - Hover tooltip
  * - Subtle pulsing glow ring (no blocking animation)
- * - Hidden when prefers-reduced-motion via Framer's respectReducedMotion
+ * - With "reduce motion" turned on, the pop-in is skipped (MotionProvider)
+ *   and the pulse ring stops (the reduced-motion rule in globals.css)
  */
 export default function WhatsAppButton() {
   const number = siteConfig.contact.whatsappNumber.replace(/\D/g, '');

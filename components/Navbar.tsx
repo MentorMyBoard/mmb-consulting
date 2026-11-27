@@ -111,7 +111,7 @@ export default function Navbar({ forceSolid = false }: { forceSolid?: boolean })
             aria-label="Navigation menu"
           >
             <div
-              className="absolute inset-0 bg-[url('https://upload.wikimedia.org/wikipedia/commons/7/76/1k_Dissolve_Noise_Texture.png')] opacity-[0.04] mix-blend-overlay pointer-events-none"
+              className="absolute inset-0 bg-grain opacity-[0.04] mix-blend-overlay pointer-events-none"
               aria-hidden="true"
             />
 

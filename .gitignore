@@ -40,6 +40,10 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# personal AI-assistant notes — keep local, never publish
+memory/
+MEMORY.md
+
 # IDE
 .vscode/*
 !.vscode/settings.json

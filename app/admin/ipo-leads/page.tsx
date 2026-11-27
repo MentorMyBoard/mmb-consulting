@@ -13,20 +13,28 @@ import { IpoSettingsForm } from '@/components/admin/IpoSettingsForm';
 import { IpoLeadsManager } from '@/components/admin/IpoLeadsManager';
 import { errorDetail } from '@/lib/errors';
 import type { IpoLeadDTO } from '@/lib/types';
+import { ADMIN_PAGE_SIZE, Pager, parsePage } from '@/components/admin/Pager';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 const IPO_PATH = '/go-for-ipo';
 
-async function loadLeads(): Promise<{ leads: IIpoLead[]; loadError: string | null }> {
+async function loadLeads(page: number): Promise<{ leads: IIpoLead[]; total: number; loadError: string | null }> {
   try {
     await connectToDatabase();
-    const docs = await IpoLead.find().sort({ createdAt: -1 }).lean();
-    return { leads: docs as unknown as IIpoLead[], loadError: null };
+    const [docs, total] = await Promise.all([
+      IpoLead.find()
+        .sort({ createdAt: -1 })
+        .skip((page - 1) * ADMIN_PAGE_SIZE)
+        .limit(ADMIN_PAGE_SIZE)
+        .lean(),
+      IpoLead.estimatedDocumentCount(),
+    ]);
+    return { leads: docs as unknown as IIpoLead[], total, loadError: null };
   } catch (err) {
     console.error('[admin] failed to load IPO leads:', err);
-    return { leads: [], loadError: errorDetail(err) };
+    return { leads: [], total: 0, loadError: errorDetail(err) };
   }
 }
 
@@ -51,9 +59,12 @@ async function loadConsultNowUrl(): Promise<string> {
   }
 }
 
-export default async function IpoLeadsPage() {
-  const [{ leads, loadError }, visits, consultNowUrl] = await Promise.all([
-    loadLeads(),
+type PageProps = { searchParams: Promise<{ page?: string }> };
+
+export default async function IpoLeadsPage({ searchParams }: PageProps) {
+  const page = parsePage((await searchParams).page);
+  const [{ leads, total, loadError }, visits, consultNowUrl] = await Promise.all([
+    loadLeads(page),
     loadVisits(),
     loadConsultNowUrl(),
   ]);
@@ -65,7 +76,8 @@ export default async function IpoLeadsPage() {
           <h1 className="text-3xl font-serif text-slate-900">Go for IPO — Leads</h1>
           <p className="text-slate-600 mt-2 text-sm">
             Visitors who answered a quiz question on the Go for IPO page are prompted for their
-            details. Entries appear here.
+            details. Entries appear here, and each new lead is also emailed to the team and added to Zoho CRM
+            (the same email within 24 hours counts once).
           </p>
         </header>
 
@@ -84,7 +96,13 @@ export default async function IpoLeadsPage() {
 
         <IpoSettingsForm initialUrl={consultNowUrl} />
 
-        <IpoLeadsManager initialLeads={JSON.parse(JSON.stringify(leads)) as IpoLeadDTO[]} />
+        <Pager basePath="/admin/ipo-leads" page={page} total={total} />
+
+        <IpoLeadsManager
+          key={page}
+          initialLeads={JSON.parse(JSON.stringify(leads)) as IpoLeadDTO[]}
+          total={total}
+        />
       </div>
     </div>
   );

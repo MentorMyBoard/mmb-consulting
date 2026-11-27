@@ -19,7 +19,10 @@ export default function About() {
           <img
             alt="Executive boardroom discussion"
             className="w-full aspect-[4/3] object-cover rounded-lg shadow-2xl"
-            src="https://lh3.googleusercontent.com/aida-public/AB6AXuC3LgjtUdbyZIZIQlwLPN2I9ZNd2v1CJUlUol5sy8bGe4RfVz5Rt_puXhGBZyumdZndUe_166wdOg2ZbstK7EVCCVl6_Ir818usYRTBeZwei0JI0n4MX3DkktIfNTTmkUaXkF6_h4cWE6ThkU8YhPrw0eAxDeMk8E3Sj_lTYIq9jzrlJ9Os_CI8uyJx-qmt1B-i6DFAki93posDl8W0QsiHzi6aC1wNu0Qk4itNLjzCGCctj2Cw059tm-EkFB2mQ6Gf4jAWzrqOzKFX"
+            src="/images/about-boardroom.webp"
+            width={1200}
+            height={800}
+            decoding="async"
             loading="lazy"
           />
           <motion.div
@@ -52,7 +55,7 @@ export default function About() {
           <motion.a
             variants={fadeInUp}
             href="#services"
-            className="group inline-flex items-center gap-4 text-sm uppercase tracking-[0.15em] text-secondary font-semibold cursor-pointer"
+            className="group inline-flex items-center gap-4 text-sm uppercase tracking-[0.15em] text-secondary-ink font-semibold cursor-pointer"
           >
             Learn our methodology
             <span className="w-8 h-px bg-secondary transition-all duration-300 group-hover:w-16" />

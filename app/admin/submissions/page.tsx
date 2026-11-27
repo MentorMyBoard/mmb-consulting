@@ -1,40 +1,51 @@
 /**
  * /admin/submissions — Server Component
  *
- * Auth is enforced by middleware.ts via Basic Auth.
- * This page fetches the latest 100 submissions from MongoDB and renders
- * them in a scannable table. The UI is intentionally minimal — this is
+ * Auth is enforced by proxy.ts via Basic Auth.
+ * This page shows submissions 50 at a time, newest first (?page=2 for
+ * older ones), in a scannable table. The UI is intentionally minimal — this is
  * an internal operator tool, not a marketing surface.
  */
 import { connectToDatabase } from '@/lib/mongodb';
 import { Contact, type IContact } from '@/models/Contact';
+import { ADMIN_PAGE_SIZE, Pager, parsePage } from '@/components/admin/Pager';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
-async function loadSubmissions(): Promise<IContact[]> {
+async function loadSubmissions(page: number): Promise<{ submissions: IContact[]; total: number }> {
   try {
     await connectToDatabase();
-    const docs = await Contact.find().sort({ createdAt: -1 }).limit(100).lean();
-    return docs as unknown as IContact[];
+    const [docs, total] = await Promise.all([
+      Contact.find()
+        .sort({ createdAt: -1 })
+        .skip((page - 1) * ADMIN_PAGE_SIZE)
+        .limit(ADMIN_PAGE_SIZE)
+        .lean(),
+      Contact.estimatedDocumentCount(),
+    ]);
+    return { submissions: docs as unknown as IContact[], total };
   } catch (err) {
     console.error('[admin] failed to load submissions:', err);
-    return [];
+    return { submissions: [], total: 0 };
   }
 }
 
-export default async function SubmissionsPage() {
-  const submissions = await loadSubmissions();
+type PageProps = { searchParams: Promise<{ page?: string }> };
+
+export default async function SubmissionsPage({ searchParams }: PageProps) {
+  const page = parsePage((await searchParams).page);
+  const { submissions, total } = await loadSubmissions(page);
 
   return (
     <div className="min-h-screen bg-slate-50 p-6 md:p-12 font-sans">
       <div className="max-w-7xl mx-auto">
         <header className="mb-8">
           <h1 className="text-3xl font-serif text-slate-900">Contact Submissions</h1>
-          <p className="text-slate-600 mt-2 text-sm">
-            Latest {submissions.length} inquiries · sorted newest first
-          </p>
+          <p className="text-slate-600 mt-2 text-sm">Enquiries from the website contact form.</p>
         </header>
+
+        <Pager basePath="/admin/submissions" page={page} total={total} />
 
         {submissions.length === 0 ? (
           <div className="bg-white border border-slate-200 rounded p-8 text-center text-slate-500">
@@ -74,7 +85,7 @@ export default async function SubmissionsPage() {
                           {s.email}
                         </a>
                       </Td>
-                      <Td>{s.phone}</Td>
+                      <Td>{s.phone || <span className="text-slate-400">—</span>}</Td>
                       <Td>{s.requirement}</Td>
                       <Td>
                         <StatusPill status={s.status} />

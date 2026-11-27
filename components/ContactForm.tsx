@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { toast } from 'sonner';
 import { contactFormSchema, type ContactFormInput } from '@/lib/validations';
 import { requirements } from '@/content/testimonials';
+import { TurnstileWidget, TURNSTILE_SITE_KEY } from '@/components/TurnstileWidget';
 
 type FieldErrors = Partial<Record<keyof ContactFormInput, string>>;
 
@@ -29,6 +30,8 @@ export default function ContactForm() {
   const [form, setForm] = useState<ContactFormInput>(INITIAL_STATE);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
 
   function update<K extends keyof ContactFormInput>(key: K, value: ContactFormInput[K]) {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -52,6 +55,11 @@ export default function ContactForm() {
       return;
     }
 
+    if (TURNSTILE_SITE_KEY && !turnstileToken) {
+      toast.error('Please wait a moment while we check you are not a bot, then try again.');
+      return;
+    }
+
     setSubmitting(true);
     const toastId = toast.loading('Sending your inquiry...');
 
@@ -59,7 +67,7 @@ export default function ContactForm() {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(result.data),
+        body: JSON.stringify({ ...result.data, turnstileToken: turnstileToken || undefined }),
       });
 
       let data: { ok?: boolean; error?: string; message?: string; fieldErrors?: FieldErrors } = {};
@@ -88,6 +96,8 @@ export default function ContactForm() {
       toast.error('Unable to reach the server. Please check your connection and try again.', { id: toastId });
     } finally {
       setSubmitting(false);
+      // Turnstile tokens are single-use — fetch a fresh one for the next attempt.
+      setTurnstileResetKey((k) => k + 1);
     }
   }
 
@@ -157,7 +167,7 @@ export default function ContactForm() {
 
         <Field
           id="phone"
-          label="Phone Number"
+          label="Phone Number (optional)"
           type="tel"
           value={form.phone}
           onChange={(v) => update('phone', v)}
@@ -220,6 +230,8 @@ export default function ContactForm() {
             </p>
           )}
         </div>
+
+        <TurnstileWidget onToken={setTurnstileToken} resetKey={turnstileResetKey} />
 
         <button
           type="submit"

@@ -40,7 +40,7 @@ export default function Services() {
                   }
                 >
                   {isPremium ? (
-                    <div className="absolute inset-0 bg-[url('https://upload.wikimedia.org/wikipedia/commons/7/76/1k_Dissolve_Noise_Texture.png')] opacity-10 mix-blend-overlay" />
+                    <div className="absolute inset-0 bg-grain opacity-10 mix-blend-overlay" />
                   ) : (
                     <div className="absolute inset-0 bg-gradient-to-br from-secondary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                   )}
@@ -76,7 +76,7 @@ export default function Services() {
 
                   <a
                     href={service.href ?? '#contact'}
-                    className="text-xs uppercase tracking-[0.15em] text-secondary font-semibold text-left flex items-center gap-2 group-hover:gap-4 transition-all duration-300"
+                    className={`text-xs uppercase tracking-[0.15em] ${isPremium ? 'text-secondary' : 'text-secondary-ink'} font-semibold text-left flex items-center gap-2 group-hover:gap-4 transition-all duration-300`}
                   >
                     View Details <span className="w-4 h-px bg-secondary" />
                   </a>

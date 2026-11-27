@@ -10,7 +10,11 @@ export const siteConfig = {
   tagline: 'Strategic Governance Excellence',
   description:
     'MentorMyBoard delivers strategic governance, board advisory, investment banking, and legal & compliance solutions for modern enterprises.',
-  url: "https://mentormyboard.com",
+  // This site's own address — used for canonical tags, the sitemap, robots.txt
+  // and social-share links. Must be the consulting subdomain, not the main
+  // mentormyboard.com site, or search engines index the wrong site.
+  url: (process.env.NEXT_PUBLIC_SITE_URL || 'https://consulting.mentormyboard.com').replace(/\/+$/, ''),
+  mainSiteUrl: 'https://mentormyboard.com',
 
   founded: 2018,
   copyrightYear: new Date().getFullYear(),
@@ -44,6 +48,7 @@ export const siteConfig = {
   ],
 
   footer: {
+    privacyPolicy: 'https://mentormyboard.com/privacy-policy',
     services: [
       { label: 'Board Advisory', href: '/#services' },
       { label: 'IPO Readiness', href: '/#services' },

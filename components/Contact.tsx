@@ -8,7 +8,7 @@ import ContactForm from './ContactForm';
 const channels = [
   { icon: 'location_on', text: siteConfig.contact.address, href: undefined },
   { icon: 'mail', text: siteConfig.contact.email, href: `mailto:${siteConfig.contact.email}` },
-  { icon: 'call', text: siteConfig.contact.phoneDisplay, href: `tel:${siteConfig.contact.phoneDisplay.replace(/\D/g, '')}` },
+  { icon: 'call', text: siteConfig.contact.phoneDisplay, href: `tel:${siteConfig.contact.phoneDisplay.replace(/[^\d+]/g, '')}` }, // keeps the + → tel:+917304145928
 ] as const;
 
 export default function Contact() {

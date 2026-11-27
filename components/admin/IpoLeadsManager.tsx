@@ -4,36 +4,8 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import type { IpoLeadDTO } from '@/lib/types';
 
-function csvEscape(value: string): string {
-  return `"${value.replace(/"/g, '""')}"`;
-}
-
-function exportToCsv(leads: IpoLeadDTO[]) {
-  const header = ['Date', 'Name', 'Email', 'Phone', 'Company', 'Role'];
-  const rows = leads.map((lead) => [
-    new Date(lead.createdAt).toLocaleString('en-IN'),
-    lead.name,
-    lead.email,
-    lead.phone,
-    lead.company || '',
-    lead.role || '',
-  ]);
-
-  const csv = [header, ...rows].map((row) => row.map(csvEscape).join(',')).join('\r\n');
-  // Leading BOM so Excel detects UTF-8 correctly instead of mis-decoding it.
-  const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `go-for-ipo-leads-${new Date().toISOString().slice(0, 10)}.csv`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
-}
-
-export function IpoLeadsManager({ initialLeads }: { initialLeads: IpoLeadDTO[] }) {
+/** One page of leads; the export button downloads every lead via the server. */
+export function IpoLeadsManager({ initialLeads, total }: { initialLeads: IpoLeadDTO[]; total: number }) {
   const [leads, setLeads] = useState<IpoLeadDTO[]>(initialLeads);
   const [busyId, setBusyId] = useState<string | null>(null);
 
@@ -60,7 +32,7 @@ export function IpoLeadsManager({ initialLeads }: { initialLeads: IpoLeadDTO[] }
   if (leads.length === 0) {
     return (
       <div className="bg-white border border-slate-200 rounded p-8 text-center text-slate-500">
-        No leads captured yet.
+        {total === 0 ? 'No leads captured yet.' : 'No leads on this page.'}
       </div>
     );
   }
@@ -68,12 +40,13 @@ export function IpoLeadsManager({ initialLeads }: { initialLeads: IpoLeadDTO[] }
   return (
     <div>
       <div className="mb-4 flex justify-end">
-        <button
-          onClick={() => exportToCsv(leads)}
+        <a
+          href="/api/admin/ipo-leads/export"
+          download
           className="border border-slate-300 text-slate-700 text-sm px-4 py-2 rounded hover:bg-slate-50"
         >
-          Export to Excel (CSV)
-        </button>
+          Export all {total.toLocaleString()} leads to Excel (CSV)
+        </a>
       </div>
 
       <div className="bg-white border border-slate-200 rounded overflow-hidden shadow-sm">

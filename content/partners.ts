@@ -1,5 +1,6 @@
 export type Partner = {
   id: string;
+  /** Full organisation name — also the logo's alt text for screen readers. */
   name: string;
   logoUrl: string;
 };
@@ -7,36 +8,36 @@ export type Partner = {
 /**
  * Partner / association logos shown in the auto-scrolling ticker above the Contact form.
  * Save logo images to public/partners/ and reference them here.
- * Recommended format: PNG or SVG, ideally monochrome / single-colour so they blend with the background.
+ * Recommended: WebP or SVG, about 288px wide (2x the 144px display size), under 20 KB.
  * Minimum 4 partners recommended so the scroller loops smoothly.
  */
 export const partners: Partner[] = [
-  { id: 'bse', name: 'BSE', logoUrl: '/partners/i-spark.jpg' },
-  { id: 'procs', name: 'procs', logoUrl: '/partners/procs.jpg' },
-  { id: 'pantomath', name: 'pantomath', logoUrl: '/partners/pantomath.jpg' },
-  { id: 'pillai', name: 'pillai', logoUrl: '/partners/pillai.jpg' },
-  { id: 'rtp', name: 'rtp', logoUrl: '/partners/rtp.jpg' },
-  { id: 'equations', name: 'equations', logoUrl: '/partners/equations.jpg' },
-  { id: 'sepentia', name: 'sepentia', logoUrl: '/partners/sepentia.jpg' },
-  { id: 'ba', name: 'ba', logoUrl: '/partners/ba.jpg' },
-  { id: 'relligio', name: 'relligio', logoUrl: '/partners/relligio.jpg' },
-  { id: 'optimist', name: 'optimist', logoUrl: '/partners/optimist.jpg' },
-  { id: 'mentor', name: 'mentor', logoUrl: '/partners/mentor.jpg' },
-  { id: 'ila', name: 'ila', logoUrl: '/partners/ila.jpg' },
-  { id: 'zenesse', name: 'zenesse', logoUrl: '/partners/zenesse.jpg' },
-  { id: 'impact', name: 'impact', logoUrl: '/partners/impact.jpg' },
-  { id: 'shunya', name: 'shunya', logoUrl: '/partners/shunya.jpg' },
-  { id: 'p4g', name: 'p4g', logoUrl: '/partners/p4g.jpg' },
-  { id: 'samsara', name: 'samsara', logoUrl: '/partners/samsara.jpg' },
-  { id: 'amazin', name: 'amazin', logoUrl: '/partners/amazin.jpg' },
-  { id: 'terrapledge', name: 'terrapledge', logoUrl: '/partners/terrapledge.jpg' },
-  { id: 'legal', name: 'legal', logoUrl: '/partners/legal.jpg' },
-  { id: 'ouriken', name: 'ouriken', logoUrl: '/partners/ouriken.jpg' },
-  { id: 'rhyyns', name: 'rhyyns', logoUrl: '/partners/rhyyns.jpg' },
-  { id: 'cloud', name: 'cloud', logoUrl: '/partners/cloud.jpg' },
-  { id: 'esg', name: 'esg', logoUrl: '/partners/esg.jpg' },
-  { id: 'prudent', name: 'prudent', logoUrl: '/partners/prudent.jpg' },
-  { id: 'mg', name: 'mg', logoUrl: '/partners/mg.jpg' },
-  { id: 'mentor-finance', name: 'mentor-finance', logoUrl: '/partners/mentor-finance.jpg' },
-  { id: 'share-india', name: 'share-india', logoUrl: '/partners/share-india.jpg' },
+  { id: 'i-spark', name: 'MSSU i-Spark Foundation', logoUrl: '/partners/i-spark.webp' },
+  { id: 'procs', name: 'ProCS', logoUrl: '/partners/procs.webp' },
+  { id: 'pantomath', name: 'Pantomath Financial Services Group', logoUrl: '/partners/pantomath.webp' },
+  { id: 'pillai', name: 'Pillai Group of Institutions', logoUrl: '/partners/pillai.webp' },
+  { id: 'rtp', name: 'RTP', logoUrl: '/partners/rtp.webp' },
+  { id: 'equations', name: 'Equations Family Business Advisors', logoUrl: '/partners/equations.webp' },
+  { id: 'sepentia', name: 'Sapientia Family Office Solutions', logoUrl: '/partners/sepentia.webp' },
+  { id: 'ba', name: 'Bloggers Alliance', logoUrl: '/partners/ba.webp' },
+  { id: 'relligio', name: 'Relligio', logoUrl: '/partners/relligio.webp' },
+  { id: 'optimist', name: 'Optimist Brand Design LLP', logoUrl: '/partners/optimist.webp' },
+  { id: 'mentor', name: 'Mentor Corporate Services Pvt. Ltd.', logoUrl: '/partners/mentor.webp' },
+  { id: 'ila', name: 'International Legal Alliance', logoUrl: '/partners/ila.webp' },
+  { id: 'zenesse', name: 'Zenesse', logoUrl: '/partners/zenesse.webp' },
+  { id: 'impact', name: 'ImpactTree', logoUrl: '/partners/impact.webp' },
+  { id: 'shunya', name: 'Shunyatattva Management Consultants', logoUrl: '/partners/shunya.webp' },
+  { id: 'p4g', name: 'Partners 4 Growth', logoUrl: '/partners/p4g.webp' },
+  { id: 'samsara', name: 'Samsara Public Relations', logoUrl: '/partners/samsara.webp' },
+  { id: 'amazin', name: 'Amazin', logoUrl: '/partners/amazin.webp' },
+  { id: 'terrapledge', name: 'TerraPledge', logoUrl: '/partners/terrapledge.webp' },
+  { id: 'legal', name: 'AP2 Legal Consulting LLP', logoUrl: '/partners/legal.webp' },
+  { id: 'ouriken', name: 'Ouriken', logoUrl: '/partners/ouriken.webp' },
+  { id: 'rhyyns', name: 'Rhhyns Academy', logoUrl: '/partners/rhyyns.webp' },
+  { id: 'cloud', name: 'CloudBiz Consultant', logoUrl: '/partners/cloud.webp' },
+  { id: 'esg', name: 'N99 ESG Ratings', logoUrl: '/partners/esg.webp' },
+  { id: 'prudent', name: 'PrudentCFO', logoUrl: '/partners/prudent.webp' },
+  { id: 'mg', name: 'MG Consulting', logoUrl: '/partners/mg.webp' },
+  { id: 'mentor-finance', name: 'Mentoring Finance', logoUrl: '/partners/mentor-finance.webp' },
+  { id: 'share-india', name: 'Share India', logoUrl: '/partners/share-india.webp' },
 ];

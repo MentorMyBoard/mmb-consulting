@@ -23,6 +23,7 @@ const AnalyticsEventSchema = new Schema<IAnalyticsEvent>(
   { timestamps: { createdAt: true, updatedAt: false } },
 );
 
+AnalyticsEventSchema.index({ createdAt: -1 });
 AnalyticsEventSchema.index({ type: 1, popupId: 1 });
 AnalyticsEventSchema.index({ type: 1, path: 1 });
 

@@ -12,12 +12,16 @@ import ExploreMMB from '@/components/ExploreMMB';
 import Footer from '@/components/Footer';
 import { ClientComponents } from '@/components/ClientComponents';
 import { getActivePopups } from '@/lib/popups';
+import { pageMetadata } from '@/lib/seo';
+
+export const metadata = pageMetadata({ path: '/', og: 'home' });
 
 // Popups are embedded server-side so they appear the instant the page paints
-// — no client fetch round-trip. The page stays effectively static (served
-// from cache); `revalidatePath('/')` in the admin popup routes invalidates
-// this cache the moment an admin actually changes something, and this
-// interval is just a safety-net backstop.
+// — no client fetch round-trip. Only their small metadata is embedded; each
+// image is a separate cached request (see lib/popups.ts). The page stays
+// effectively static (served from cache); `revalidatePath('/')` in the admin
+// popup routes invalidates this cache the moment an admin actually changes
+// something, and this interval is just a safety-net backstop.
 export const revalidate = 60;
 
 export default async function Home() {
@@ -26,12 +30,6 @@ export default async function Home() {
   return (
     <div className="bg-surface text-on-surface font-sans selection:bg-secondary-fixed selection:text-on-secondary-fixed relative overflow-hidden">
       <ClientComponents initialPopups={popups} />
-
-      {/* Subtle grain overlay for premium texture */}
-      <div
-        className="pointer-events-none fixed inset-0 z-50 opacity-[0.03] mix-blend-overlay bg-[url('https://upload.wikimedia.org/wikipedia/commons/7/76/1k_Dissolve_Noise_Texture.png')]"
-        aria-hidden="true"
-      />
 
       <Navbar />
 

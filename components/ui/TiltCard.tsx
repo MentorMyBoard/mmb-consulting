@@ -1,6 +1,6 @@
 'use client';
 
-import { motion, useMotionValue, useTransform, useSpring } from 'framer-motion';
+import { motion, useMotionValue, useReducedMotion, useTransform, useSpring } from 'framer-motion';
 
 type TiltCardProps = {
   children: React.ReactNode;
@@ -9,6 +9,10 @@ type TiltCardProps = {
 };
 
 export function TiltCard({ children, className = '', maxDeg = 10 }: TiltCardProps) {
+  // Pointer-driven values aren't covered by MotionConfig's reducedMotion,
+  // so the tilt is switched off here for visitors who ask for less motion.
+  const reduceMotion = useReducedMotion();
+
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const scale = useMotionValue(1);
@@ -25,6 +29,7 @@ export function TiltCard({ children, className = '', maxDeg = 10 }: TiltCardProp
       <motion.div
         style={{ rotateX: rx, rotateY: ry, scale: sc, transformStyle: 'preserve-3d' }}
         onMouseMove={(e) => {
+          if (reduceMotion) return;
           const r = e.currentTarget.getBoundingClientRect();
           x.set((e.clientX - r.left) / r.width - 0.5);
           y.set((e.clientY - r.top)  / r.height - 0.5);

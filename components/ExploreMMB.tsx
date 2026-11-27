@@ -60,7 +60,7 @@ export default function ExploreMMB() {
     <section id="explore-mmb" className="py-28 px-8 md:px-16 bg-primary relative overflow-hidden">
       {/* Subtle grain texture */}
       <div
-        className="pointer-events-none absolute inset-0 opacity-[0.04] mix-blend-overlay bg-[url('https://upload.wikimedia.org/wikipedia/commons/7/76/1k_Dissolve_Noise_Texture.png')]"
+        className="pointer-events-none absolute inset-0 opacity-[0.04] mix-blend-overlay bg-grain"
         aria-hidden="true"
       />
       {/* Gold accent line top */}

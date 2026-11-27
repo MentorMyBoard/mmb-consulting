@@ -9,12 +9,12 @@ import { driveFileId, isDriveFolderLink, youtubeId } from '@/lib/eventUtils';
 /** Phone — permissive but bounded. Accepts +, digits, spaces, dashes, parens. */
 const phoneRegex = /^[+]?[\d\s\-()]{7,20}$/;
 
-/** Honeypot — must remain empty. Bots tend to fill every field. */
-const honeypotSchema = z
-  .string()
-  .max(0, 'Spam detected')
-  .optional()
-  .or(z.literal(''));
+/**
+ * Honeypot — people leave it empty; bots tend to fill every field. Any value
+ * passes validation on purpose: each API route checks it and answers a
+ * filled one with a fake success, so bots never learn they were caught.
+ */
+const honeypotSchema = z.string().max(500).optional();
 
 export const contactFormSchema = z.object({
   name: z
@@ -90,32 +90,31 @@ const imageDataUriRegex = /^data:image\/(png|jpeg|jpg|webp);base64,/;
 const MAX_IMAGE_DATA_LENGTH = 2_800_000;
 
 const popupBaseSchema = z.object({
-  label: z.string().trim().min(1, 'Internal label is required').max(100, 'Label is too long'),
+  label: z.string({ error: 'Internal label is required' }).trim().min(1, 'Internal label is required').max(100, 'Label is too long'),
 
-  orientation: z.enum(['portrait', 'landscape'], {
-    errorMap: () => ({ message: 'Select an image orientation' }),
-  }),
+  orientation: z.enum(['portrait', 'landscape'], { error: 'Select an image orientation' }),
 
   width: z.coerce
-    .number({ invalid_type_error: 'Width is required' })
+    .number({ error: 'Width is required' })
     .int('Width must be a whole number')
     .min(50, 'Width must be at least 50px')
     .max(1600, 'Width must be 1600px or less'),
 
   height: z.coerce
-    .number({ invalid_type_error: 'Height is required' })
+    .number({ error: 'Height is required' })
     .int('Height must be a whole number')
     .min(50, 'Height must be at least 50px')
     .max(1600, 'Height must be 1600px or less'),
 
-  position: z.enum(popupPositions, {
-    errorMap: () => ({ message: 'Select where the popup appears on screen' }),
-  }),
+  position: z.enum(popupPositions, { error: 'Select where the popup appears on screen' }),
 
   buttonText: z.string().trim().max(50, 'Button text is too long').optional().or(z.literal('')),
   buttonUrl: z.string().trim().max(500, 'Button URL is too long').optional().or(z.literal('')),
 
-  active: z.boolean().default(true),
+  // No default here: Zod 4 applies defaults inside .partial(), so a default
+  // would silently re-activate a popup on every edit that omits `active`.
+  // The create schema adds the default instead.
+  active: z.boolean().optional(),
 });
 
 function checkButtonAndUrl(
@@ -144,8 +143,9 @@ function checkButtonAndUrl(
 
 export const popupCreateSchema = popupBaseSchema
   .extend({
+    active: z.boolean().default(true),
     imageData: z
-      .string()
+      .string({ error: 'Please upload an image' })
       .min(1, 'Please upload an image')
       .regex(imageDataUriRegex, 'Invalid image format')
       .refine(
@@ -204,6 +204,9 @@ export const ipoLeadSchema = z.object({
 
   company: z.string().trim().max(200, 'Company name is too long').optional().or(z.literal('')),
   role: z.string().trim().max(100, 'Role is too long').optional().or(z.literal('')),
+
+  /** Honeypot field — must stay empty. */
+  website: honeypotSchema,
 });
 
 export type IpoLeadInput = z.infer<typeof ipoLeadSchema>;
@@ -249,7 +252,7 @@ const youtubeLinkList = z
     });
   });
 
-export const eventSchema = z.object({
+const eventBaseSchema = z.object({
   title: z.string().trim().min(3, 'Event name must be at least 3 characters').max(150, 'Event name is too long'),
   category: z.string().trim().max(60, 'Category is too long').optional().or(z.literal('')),
   eventDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Pick the event date'),
@@ -277,10 +280,13 @@ export const eventSchema = z.object({
   highlights: z.array(z.string().trim().min(1).max(300, 'Each highlight must be 300 characters or less')).max(20, 'Add at most 20 highlights'),
   photos: driveLinkList(60, 'Photos'),
   videos: youtubeLinkList,
-  published: z.boolean().default(true),
+  // Default lives on the create schema only — see the note on popup `active`.
+  published: z.boolean().optional(),
 });
 
-export const eventUpdateSchema = eventSchema.partial();
+export const eventSchema = eventBaseSchema.extend({ published: z.boolean().default(true) });
+
+export const eventUpdateSchema = eventBaseSchema.partial();
 
 export type EventInput = z.infer<typeof eventSchema>;
 export type EventUpdateInput = z.infer<typeof eventUpdateSchema>;
@@ -293,7 +299,7 @@ export const eventReviewSchema = z.object({
     .max(80, 'Name is too long')
     .regex(/^[\p{L}\s.'-]+$/u, 'Name contains invalid characters'),
   rating: z.coerce
-    .number({ invalid_type_error: 'Choose a star rating' })
+    .number({ error: 'Choose a star rating' })
     .int('Choose a star rating')
     .min(1, 'Choose a star rating')
     .max(5, 'Choose a star rating'),

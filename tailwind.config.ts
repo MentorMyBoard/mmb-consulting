@@ -19,6 +19,9 @@ const config: Config = {
         'on-secondary': 'rgb(var(--md-sys-color-on-secondary) / <alpha-value>)',
         'secondary-fixed': 'rgb(var(--md-sys-color-secondary-fixed) / <alpha-value>)',
         'on-secondary-fixed': 'rgb(var(--md-sys-color-on-secondary-fixed) / <alpha-value>)',
+        // Darker amber for small text on light backgrounds — the bright amber
+        // only reaches ~2:1 contrast on white; this reaches ~5:1 (WCAG AA).
+        'secondary-ink': 'rgb(var(--md-sys-color-secondary-ink) / <alpha-value>)',
 
         surface: 'rgb(var(--md-sys-color-surface) / <alpha-value>)',
         'on-surface': 'rgb(var(--md-sys-color-on-surface) / <alpha-value>)',
@@ -30,6 +33,10 @@ const config: Config = {
 
         outline: 'rgb(var(--md-sys-color-outline) / <alpha-value>)',
         'outline-variant': 'rgb(var(--md-sys-color-outline-variant) / <alpha-value>)',
+      },
+      backgroundImage: {
+        // 96px noise tile (14 KB) used for the subtle grain texture on dark sections
+        grain: "url('/images/grain.png')",
       },
       fontFamily: {
         sans: ['var(--font-inter)', 'system-ui', 'sans-serif'],

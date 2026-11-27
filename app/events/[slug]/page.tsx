@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!data) return { title: 'Event not found' };
 
   const { event } = data;
-  const image = (event.coverImage && driveImageUrl(event.coverImage, 1200)) || '/events/events-hero.jpg';
+  const image = (event.coverImage && driveImageUrl(event.coverImage, 1200)) || '/og?page=events';
   return {
     title: event.title,
     description: event.shortDescription,
@@ -55,7 +55,7 @@ export default async function EventPage({ params }: PageProps) {
   const cover =
     (event.coverImage && driveImageUrl(event.coverImage, 2000)) ||
     (event.photos[0] && driveImageUrl(event.photos[0], 2000)) ||
-    '/events/events-hero.jpg';
+    '/events/events-hero.webp';
   const paragraphs = event.overview.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
   const highlights = event.highlights.map(parseHighlight);
   const videoIds = event.videos.map(youtubeId).filter((id): id is string => id !== null);
@@ -168,7 +168,7 @@ export default async function EventPage({ params }: PageProps) {
           <CrystalShards />
           <div className="mx-auto grid max-w-7xl gap-14 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <p className="mb-4 text-xs font-semibold uppercase tracking-[0.25em] text-secondary">The story</p>
+              <p className="mb-4 text-xs font-semibold uppercase tracking-[0.25em] text-secondary-ink">The story</p>
               <h2 className="mb-8 font-serif text-4xl text-primary md:text-5xl">What we did</h2>
               <div className="space-y-6 text-lg font-light leading-relaxed text-on-surface-variant">
                 {paragraphs.map((p, i) => (
@@ -244,7 +244,7 @@ export default async function EventPage({ params }: PageProps) {
             <div className="mx-auto max-w-7xl">
               <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <p className="mb-4 text-xs font-semibold uppercase tracking-[0.25em] text-secondary">Gallery</p>
+                  <p className="mb-4 text-xs font-semibold uppercase tracking-[0.25em] text-secondary-ink">Gallery</p>
                   <h2 className="font-serif text-4xl text-primary md:text-5xl">Moments from the event</h2>
                 </div>
                 <p className="text-sm text-on-surface-variant">
@@ -261,7 +261,7 @@ export default async function EventPage({ params }: PageProps) {
           <section id="videos" className="scroll-mt-20 bg-surface-container-low px-8 py-28 md:px-16">
             <div className="mx-auto max-w-7xl">
               <div className="mb-12">
-                <p className="mb-4 text-xs font-semibold uppercase tracking-[0.25em] text-secondary">Watch</p>
+                <p className="mb-4 text-xs font-semibold uppercase tracking-[0.25em] text-secondary-ink">Watch</p>
                 <h2 className="font-serif text-4xl text-primary md:text-5xl">Event videos</h2>
               </div>
               <div className={`grid gap-8 ${videoIds.length > 1 ? 'md:grid-cols-2' : 'mx-auto max-w-4xl'}`}>
@@ -278,7 +278,7 @@ export default async function EventPage({ params }: PageProps) {
           <CrystalShards />
           <div className="mx-auto max-w-7xl">
             <div className="mb-12 max-w-2xl">
-              <p className="mb-4 text-xs font-semibold uppercase tracking-[0.25em] text-secondary">Your voice</p>
+              <p className="mb-4 text-xs font-semibold uppercase tracking-[0.25em] text-secondary-ink">Your voice</p>
               <h2 className="mb-4 font-serif text-4xl text-primary md:text-5xl">Attendee experiences</h2>
               <p className="text-lg font-light text-on-surface-variant">
                 Were you there? Rate the event and tell others what you took away from it.

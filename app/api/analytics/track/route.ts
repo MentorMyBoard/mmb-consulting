@@ -7,7 +7,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { isValidObjectId } from 'mongoose';
 import { ZodError } from 'zod';
 import { analyticsEventSchema } from '@/lib/validations';
-import { rateLimit, getClientIp } from '@/lib/rate-limit';
+import { rateLimit, getClientIp, ANALYTICS_POLICY } from '@/lib/rate-limit';
 import { connectToDatabase } from '@/lib/mongodb';
 import { AnalyticsEvent } from '@/models/AnalyticsEvent';
 
@@ -27,8 +27,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: false, error: 'Invalid popup id.' }, { status: 400 });
     }
 
+    // Admin visits are the team's own traffic, not site visitors.
+    if (parsed.path?.startsWith('/admin')) {
+      return NextResponse.json({ ok: true, ignored: true }, { status: 200 });
+    }
+
     const ip = getClientIp(req);
-    const rl = await rateLimit(`analytics:${ip}`);
+    const rl = await rateLimit(ip, ANALYTICS_POLICY);
     if (!rl.success) {
       return NextResponse.json({ ok: false }, { status: 429 });
     }

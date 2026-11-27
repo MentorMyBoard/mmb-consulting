@@ -6,6 +6,7 @@
  * PUT — update it.
  */
 import { NextResponse, type NextRequest } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { ZodError } from 'zod';
 import { ipoSettingsSchema } from '@/lib/validations';
 import { connectToDatabase } from '@/lib/mongodb';
@@ -44,6 +45,9 @@ export async function PUT(req: NextRequest) {
       { $set: { consultNowUrl: parsed.consultNowUrl } },
       { new: true, upsert: true, setDefaultsOnInsert: true },
     );
+
+    // The Go for IPO page is cached; refresh it so the new link is live now.
+    revalidatePath('/go-for-ipo');
 
     return NextResponse.json({ ok: true, consultNowUrl: doc.consultNowUrl }, { status: 200 });
   } catch (err) {

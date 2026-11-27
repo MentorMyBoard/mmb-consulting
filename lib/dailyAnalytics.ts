@@ -35,7 +35,10 @@ export interface DailyStatsResult {
   yesterdayIst: string;
 }
 
-export async function loadDailyStats(): Promise<DailyStatsResult> {
+/** How many days of history the admin page shows by default; `null` = everything. */
+export const DEFAULT_ANALYTICS_DAYS = 90;
+
+export async function loadDailyStats(days: number | null = DEFAULT_ANALYTICS_DAYS): Promise<DailyStatsResult> {
   // Today and yesterday always appear, even with zero activity, so the
   // admin never sees an ambiguous "row is just missing" state for them.
   const today = istDateString(new Date());
@@ -44,7 +47,12 @@ export async function loadDailyStats(): Promise<DailyStatsResult> {
   try {
     await connectToDatabase();
 
+    // Limiting to recent days keeps this fast as the event log grows; the
+    // createdAt index on AnalyticsEvent lets MongoDB skip older events.
+    const since = days === null ? null : istDayRangeUtc(istDateString(new Date(Date.now() - (days - 1) * 86_400_000))).start;
+
     const rows = await AnalyticsEvent.aggregate([
+      ...(since ? [{ $match: { createdAt: { $gte: since } } }] : []),
       {
         $group: {
           _id: {

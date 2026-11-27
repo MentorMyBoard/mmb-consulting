@@ -1,7 +1,7 @@
 'use client';
 
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { fadeInUp, staggerContainer } from '@/lib/animations';
+import { fadeInUp } from '@/lib/animations';
 import { heroStats } from '@/content/testimonials';
 
 export default function Hero() {
@@ -15,30 +15,32 @@ export default function Hero() {
         <img
           alt=""
           className="w-full h-full object-cover opacity-60 mix-blend-luminosity"
-          src="https://lh3.googleusercontent.com/aida-public/AB6AXuCLUPvv3ix7Dt3CK1kNCrhH_zxsJ2xS0hqHSx33jbkweI5Ma1KMUqjXQbbg_T5ZepjI3ORdtRpytPDDW21mNJMP9wq0cAFntrP0iEIPG9EppMCnQlbLU233w-QOip3GTqQL1C5SBkzuVOmu2HrQuTeaxjyUtUbss6lzWq_H55BhoBvP9VkhA9CqCRNXVLrMFWx3zem9aVVFUWIpXlMrRd8Cv3GQ01awkjbG6wSnrRRvl3JCImqQKQpIgizeweBWeT3tqhiH5V-MvREM"
+          src="/images/hero-boardroom.webp"
+          width={1344}
+          height={768}
           loading="eager"
+          fetchPriority="high"
+          decoding="async"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-primary/90 via-primary/70 to-transparent" />
         <div className="absolute top-1/4 right-1/4 w-[500px] h-[500px] bg-secondary/20 rounded-full blur-[120px] animate-pulse" />
       </motion.div>
 
       <div className="relative z-10 px-8 md:px-16 max-w-7xl mx-auto w-full pt-32">
-        <motion.div variants={staggerContainer} initial="hidden" animate="visible" className="max-w-4xl">
-          <motion.h1
-            variants={fadeInUp}
-            className="font-serif text-5xl md:text-7xl text-on-primary mb-6 leading-[1.1] tracking-tight"
-          >
+        {/* Headline and intro are plain elements in a plain wrapper, visible in
+            the server HTML, so they paint immediately instead of waiting for
+            JavaScript to fade them in (this text is the page's Largest
+            Contentful Paint). Only the buttons animate in. */}
+        <div className="max-w-4xl">
+          <h1 className="font-serif text-5xl md:text-7xl text-on-primary mb-6 leading-[1.1] tracking-tight">
             Building Future-Ready <br />
             <span className="text-secondary italic">Boards &amp; Businesses</span>
-          </motion.h1>
-          <motion.p
-            variants={fadeInUp}
-            className="text-lg md:text-xl text-primary-fixed-dim mb-10 max-w-2xl font-light leading-relaxed"
-          >
+          </h1>
+          <p className="text-lg md:text-xl text-primary-fixed-dim mb-10 max-w-2xl font-light leading-relaxed">
             Strategic Governance, Advisory, Investment Banking, Legal &amp; Compliance Solutions for Modern Enterprises.
-          </motion.p>
+          </p>
 
-          <motion.div variants={fadeInUp} className="flex flex-wrap gap-4">
+          <motion.div variants={fadeInUp} initial="hidden" animate="visible" className="flex flex-wrap gap-4">
             <a
               href="#services"
               className="bg-secondary text-primary px-10 py-4 text-sm uppercase tracking-[0.15em] font-semibold hover:bg-white transition-all duration-300"
@@ -58,7 +60,7 @@ export default function Hero() {
               Go for IPO
             </a>
           </motion.div>
-        </motion.div>
+        </div>
 
         <motion.div
           initial={{ opacity: 0, y: 50 }}

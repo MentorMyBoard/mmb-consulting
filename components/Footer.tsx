@@ -20,7 +20,7 @@ export default function Footer() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, website: '' }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         toast.error(data.error || 'Unable to subscribe right now.');
       } else {
@@ -66,6 +66,13 @@ export default function Footer() {
                 {busy ? '...' : 'Subscribe'}
               </button>
             </div>
+            <p className="mt-3 text-xs leading-relaxed text-primary-fixed-dim/80">
+              One email a quarter. Unsubscribe any time from the link in each email. See our{' '}
+              <a href={siteConfig.footer.privacyPolicy} className="underline hover:text-on-primary">
+                privacy policy
+              </a>
+              .
+            </p>
           </form>
 
           <div className="flex gap-4">
@@ -76,20 +83,20 @@ export default function Footer() {
               aria-label="LinkedIn"
               className="w-12 h-12 rounded-full border border-primary-fixed-dim/30 flex items-center justify-center hover:bg-secondary hover:text-primary hover:border-secondary transition-all duration-300"
             >
-              <span className="material-symbols-outlined text-xl">share</span>
+              <span className="material-symbols-outlined text-xl" aria-hidden="true">share</span>
             </a>
             <a
-              href={siteConfig.url}
-              aria-label="Website"
+              href={siteConfig.mainSiteUrl}
+              aria-label="MentorMyBoard main website"
               className="w-12 h-12 rounded-full border border-primary-fixed-dim/30 flex items-center justify-center hover:bg-secondary hover:text-primary hover:border-secondary transition-all duration-300"
             >
-              <span className="material-symbols-outlined text-xl">public</span>
+              <span className="material-symbols-outlined text-xl" aria-hidden="true">public</span>
             </a>
           </div>
         </div>
 
         <div className="md:col-span-3 md:col-start-6">
-          <h5 className="text-xs uppercase tracking-[0.2em] mb-8 text-secondary font-semibold">Services</h5>
+          <h3 className="text-xs uppercase tracking-[0.2em] mb-8 text-secondary font-semibold">Services</h3>
           <ul className="space-y-4">
             {siteConfig.footer.services.map((item) => (
               <li key={item.label}>
@@ -102,7 +109,7 @@ export default function Footer() {
         </div>
 
         <div className="md:col-span-4">
-          <h5 className="text-xs uppercase tracking-[0.2em] mb-8 text-secondary font-semibold">Company &amp; Legal</h5>
+          <h3 className="text-xs uppercase tracking-[0.2em] mb-8 text-secondary font-semibold">Company &amp; Legal</h3>
           <ul className="space-y-4 grid grid-cols-2">
             {siteConfig.footer.company.map((item) => (
               <li key={item.label}>

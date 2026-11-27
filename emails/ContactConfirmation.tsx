@@ -110,8 +110,8 @@ export default function ContactConfirmation({ name, requirement }: Props) {
               </Link>
               <br />
               Contact:{' '}
-              <Link href="tel:7304145928" style={{ color: colors.primary }}>
-                7304145928
+              <Link href="tel:+917304145928" style={{ color: colors.primary }}>
+                +91 73041 45928
               </Link>
               <br />
               Office: Office No.207, Building 3, Sector III, MBP Road, Millenium Business Park, Mahape, Navi Mumbai, Maharashtra 400710

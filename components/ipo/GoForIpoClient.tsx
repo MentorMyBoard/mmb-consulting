@@ -6,6 +6,7 @@ import { LeadCaptureModal } from './LeadCaptureModal';
 import { ConsultNowModal } from './ConsultNowModal';
 
 const ROOT_ID = 'mmb-ipo-primer';
+const UNLOCK_STORAGE_KEY = 'mmb-ipo-quiz-unlocked';
 
 /**
  * Hosts the injected widget markup/script in its own memoized component so
@@ -103,6 +104,16 @@ export function GoForIpoClient({ consultNowUrl, logoUrl }: { consultNowUrl: stri
   const [showCta, setShowCta] = useState(false);
   const leadSubmittedRef = useRef(false);
 
+  // A visitor who already shared their details stays unlocked across reloads,
+  // so they aren't asked again (which also created duplicate leads).
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(UNLOCK_STORAGE_KEY) === '1') leadSubmittedRef.current = true;
+    } catch {
+      // Storage blocked (private mode etc.) — the visitor is simply asked once per visit.
+    }
+  }, []);
+
   // Stable references so IpoWidget's memoization actually holds.
   const handleNeedLead = useCallback(() => setShowLead(true), []);
   const handleQuizComplete = useCallback(() => setShowCta(true), []);
@@ -110,6 +121,11 @@ export function GoForIpoClient({ consultNowUrl, logoUrl }: { consultNowUrl: stri
   const closeCta = useCallback(() => setShowCta(false), []);
   const handleLeadSubmitted = useCallback(() => {
     leadSubmittedRef.current = true;
+    try {
+      localStorage.setItem(UNLOCK_STORAGE_KEY, '1');
+    } catch {
+      // ignore — see above
+    }
   }, []);
 
   return (

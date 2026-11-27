@@ -22,7 +22,7 @@ export const founders: Founder[] = [
     years: '22+ Years',
     tagline: 'Independent Director at multiple listed entities.',
     bio: 'Qualified Company Secretary (ICSI) and IICA-qualified Independent Director. Founding Partner of D. S. Momaya & Co. LLP with 22+ years of industry experience and 18+ years in whole-time Company Secretarial Practice. Co-chairperson of Bombay Industries Association, Navi Mumbai Chapter, and Mentor with NITI Aayog and JIIF.',
-    imageUrl: '/divya-momaya.png',
+    imageUrl: '/divya-momaya.webp',
     linkedin: 'https://www.linkedin.com/in/divya-momaya',
   },
   {
@@ -32,7 +32,7 @@ export const founders: Founder[] = [
     years: '17+ Years',
     tagline: 'Expert in Corporate Compliance & Governance.',
     bio: 'A seasoned expert driving governance initiatives across diverse industrial sectors with a focus on institutional integrity, board effectiveness, and compliance architecture.',
-    imageUrl: '/neha-shah.png',
+    imageUrl: '/neha-shah.webp',
   },
 ];
 
@@ -57,7 +57,7 @@ export const advisoryBoard: AdvisoryMember[] = [
     title: 'Former MD & CEO, BSE & ICEX | Mentor, RegTech',
     years: '3+ Decades',
     expertise: 'Business Advisory & Scaling',
-    imageUrl: '/advisory/rajnickant-patel.jpg',
+    imageUrl: '/advisory/rajnickant-patel.webp',
   },
   {
     id: 'nilesh-vikamsey',
@@ -65,7 +65,7 @@ export const advisoryBoard: AdvisoryMember[] = [
     title: 'Past President, ICAI | Senior Partner, KKC & Associates LLP',
     years: '3+ Decades',
     expertise: 'Statutory Audit & Risk Management',
-    imageUrl: '/advisory/nilesh-vikamsey.jpg',
+    imageUrl: '/advisory/nilesh-vikamsey.webp',
   },
   {
     id: 'amisha-vora',
@@ -73,7 +73,7 @@ export const advisoryBoard: AdvisoryMember[] = [
     title: 'Managing Director, Prabhudas Liladher Pvt. Ltd.',
     years: '3+ Decades',
     expertise: 'Finance & Investment Banking',
-    imageUrl: '/advisory/amisha-vora.jpg',
+    imageUrl: '/advisory/amisha-vora.webp',
   },
   {
     id: 'sanjay-jain',
@@ -81,7 +81,7 @@ export const advisoryBoard: AdvisoryMember[] = [
     title: 'Author | MD, T.T. Ltd.',
     years: '3+ Decades',
     expertise: 'Risk Management, Strategy & Business Growth',
-    imageUrl: '/advisory/sanjay-jain.jpg',
+    imageUrl: '/advisory/sanjay-jain.webp',
   },
   {
     id: 'sridhar-ramachandran',
@@ -89,7 +89,7 @@ export const advisoryBoard: AdvisoryMember[] = [
     title: 'ESG, Finance & Governance Expert | Asia & Africa',
     years: '3+ Decades',
     expertise: 'Financial Management across Asia & Africa',
-    imageUrl: '/advisory/sridhar-ramachandran.jpg',
+    imageUrl: '/advisory/sridhar-ramachandran.webp',
   },
   {
     id: 'sankara-ramnath',
@@ -97,6 +97,6 @@ export const advisoryBoard: AdvisoryMember[] = [
     title: 'Author | Certified Mentor Coach | Founder & CEO, U2K Consulting',
     years: '3+ Decades',
     expertise: 'Finance, Strategy & Cash Flow Management',
-    imageUrl: '/advisory/sankara-ramnath.jpg',
+    imageUrl: '/advisory/sankara-ramnath.webp',
   },
 ];

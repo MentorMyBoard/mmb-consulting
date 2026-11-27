@@ -40,7 +40,10 @@ export default function AdvisoryBoard() {
                   src={member.imageUrl}
                   alt={`Portrait of ${member.name}`}
                   className="w-full h-full object-cover transition-all duration-500 group-hover:scale-105"
+                  width={160}
+                  height={160}
                   loading="lazy"
+                  decoding="async"
                 />
               </div>
               <div className="min-w-0">
@@ -48,7 +51,7 @@ export default function AdvisoryBoard() {
                 <p className="text-xs text-on-surface-variant font-light leading-snug mb-3">{member.title}</p>
                 <div className="flex items-center gap-2">
                   <span className="w-4 h-px bg-secondary flex-shrink-0" />
-                  <p className="text-xs uppercase tracking-widest text-secondary font-semibold">{member.expertise}</p>
+                  <p className="text-xs uppercase tracking-widest text-secondary-ink font-semibold">{member.expertise}</p>
                 </div>
                 <p className="text-xs text-on-surface-variant mt-1 font-light">{member.years}</p>
               </div>

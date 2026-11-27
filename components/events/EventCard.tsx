@@ -13,7 +13,7 @@ import { StarDisplay } from '@/components/events/StarDisplay';
 import { driveImageUrl, eventDateParts } from '@/lib/eventUtils';
 import type { EventCardDTO } from '@/lib/types';
 
-const FALLBACK_COVER = '/events/events-hero.jpg';
+const FALLBACK_COVER = '/events/events-hero.webp';
 const MAX_TILT = 9;
 const SPRING = { stiffness: 260, damping: 22 };
 

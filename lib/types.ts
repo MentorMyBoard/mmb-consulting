@@ -18,6 +18,14 @@ export interface PopupDTO {
   updatedAt: string;
 }
 
+/**
+ * Popup as sent to the public site: the image is a separate cached URL
+ * instead of base64 data, so it does not bloat the homepage HTML.
+ */
+export interface PublicPopupDTO extends Omit<PopupDTO, "imageData" | "createdAt"> {
+  imageUrl: string;
+}
+
 /** Client-side shape of an Event document after JSON serialization. */
 export interface EventDTO {
   _id: string;

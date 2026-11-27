@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { EventHero } from '@/components/events/EventHero';
@@ -6,12 +6,13 @@ import { EventGrid } from '@/components/events/EventGrid';
 import { CrystalShards } from '@/components/events/CrystalShards';
 import { getPublishedEvents } from '@/lib/events';
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: '/events',
   title: 'Events & Success Stories',
   description:
     'Board summits, governance roundtables and leadership workshops hosted by MentorMyBoard — what we did, what was achieved, and what attendees said.',
-  alternates: { canonical: '/events' },
-};
+  og: 'events',
+});
 
 // Cached and refreshed whenever an admin creates, edits or deletes an event
 // (revalidatePath in the admin routes); this interval is only a backstop.
@@ -26,7 +27,7 @@ export default async function EventsPage() {
       <Navbar />
 
       <main>
-        <EventHero imageUrl="/events/events-hero.jpg" imageAlt="Audience at a MentorMyBoard corporate event">
+        <EventHero imageUrl="/events/events-hero.webp" imageAlt="Audience at a MentorMyBoard corporate event">
           <div className="max-w-3xl animate-fade-in-up">
             <p className="mb-6 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.3em] text-secondary">
               <span className="h-px w-10 bg-secondary" aria-hidden="true" />
